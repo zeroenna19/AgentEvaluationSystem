@@ -1,0 +1,7 @@
+/* Coinbase-style Design System — global entry point.
+   Consumers link THIS file. @import lines only. */
+@import "./tokens/fonts.css";
+@import "./tokens/colors.css";
+@import "./tokens/typography.css";
+@import "./tokens/spacing.css";
+@import "./tokens/shape.css";

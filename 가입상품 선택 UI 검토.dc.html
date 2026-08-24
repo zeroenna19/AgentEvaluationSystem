@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; background: #f4f5f7; font-family: 'Noto Sans KR', sans-serif; color: #1a1a1a; }
+  a { color: #0052ff; text-decoration: none; }
+  a:hover { color: #003ecc; }
+</style>
+</helmet>
+
+<section style="padding:36px 40px 60px; display:flex; flex-direction:column; gap:22px">
+  <div style="display:flex; flex-direction:column; gap:6px; max-width:760px">
+    <span style="font-family:'JetBrains Mono', monospace; font-size:12px; font-weight:700; color:#0052ff">TURN 1</span>
+    <h1 style="margin:0; font-size:26px; font-weight:400; letter-spacing:-0.6px">가입상품 선택 · 정렬과 긴 목록 개선안</h1>
+    <p style="margin:0; font-size:14px; line-height:1.7; color:#5b616e; text-wrap:pretty">네이티브 select는 열린 목록까지 중앙정렬돼 지금처럼 글자가 떠 보입니다. 세 가지 방식을 만들어 봤습니다. 실제로 눌러보고 골라주세요. (<a href="#1a">1a</a> · <a href="#1b">1b</a> · <a href="#1c">1c</a>)</p>
+  </div>
+
+  <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start">
+
+    <div id="1a" style="flex:1 1 300px; min-width:300px; background:#ffffff; border:1px solid #e3e5e9; border-radius:24px; padding:24px 26px 28px; display:flex; flex-direction:column; gap:14px">
+      <div style="display:flex; align-items:center; gap:10px">
+        <span style="font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:#ffffff; background:#222222; padding:3px 9px; border-radius:100px">1a</span>
+        <span style="font-size:15px; font-weight:700">네이티브 유지 · 닫힘만 중앙</span>
+      </div>
+      <p style="margin:0; font-size:13px; line-height:1.65; color:#5b616e; text-wrap:pretty">표에서는 값만 중앙에 보이고, 펼친 목록은 브라우저 기본 좌측정렬로 돌려놓습니다. 코드 한 줄 차이, 위험 없음.</p>
+      <select value="{{ vA }}" onChange="{{ onA }}" style="height:38px; padding:0 12px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:13px; color:#1a1a1a; cursor:pointer; text-align-last:center">
+        <sc-for list="{{ flat }}" as="p" hint-placeholder-count="18"><option value="{{ p }}">{{ p }}</option></sc-for>
+      </select>
+      <div style="display:flex; flex-direction:column; gap:6px; padding-top:6px; border-top:1px solid #eef0f3">
+        <span style="font-size:11px; font-weight:700; color:#8c9299">장점</span>
+        <span style="font-size:12px; line-height:1.6; color:#41464d">모바일·키보드 완전 지원, 유지보수 부담 0</span>
+        <span style="font-size:11px; font-weight:700; color:#8c9299">한계</span>
+        <span style="font-size:12px; line-height:1.6; color:#41464d">17개 목록이 한 줄씩 길게 늘어짐, 그룹 구분 불가</span>
+      </div>
+    </div>
+
+    <div id="1b" style="flex:1 1 300px; min-width:300px; background:#ffffff; border:1px solid #e3e5e9; border-radius:24px; padding:24px 26px 28px; display:flex; flex-direction:column; gap:14px">
+      <div style="display:flex; align-items:center; gap:10px">
+        <span style="font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:#ffffff; background:#0052ff; padding:3px 9px; border-radius:100px">1b</span>
+        <span style="font-size:15px; font-weight:700">그룹형 팝오버 (추천)</span>
+      </div>
+      <p style="margin:0; font-size:13px; line-height:1.65; color:#5b616e; text-wrap:pretty">상품군(기본 · 비즈/플러스 · 센트릭스/ARS · V링고/AI)으로 묶어 보여줍니다. 값은 중앙, 목록은 좌측정렬 + 선택 표시.</p>
+      <div data-pop="b" style="position:relative">
+        <button type="button" onClick="{{ toggleB }}" style="{{ btnBStyle }}">
+          <span style="flex:1 1 auto; text-align:center">{{ vB }}</span>
+          <span style="flex:0 0 auto; font-size:10px; color:#8c9299">▾</span>
+        </button>
+        <sc-if value="{{ openB }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute; z-index:20; top:44px; left:0; width:280px; max-height:300px; overflow-y:auto; background:#ffffff; border:1px solid #dee1e6; border-radius:18px; box-shadow:0 18px 44px rgba(20,22,26,0.16); padding:8px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+              <div key="{{ g.key }}" style="display:flex; flex-direction:column; gap:1px; padding:4px 0">
+                <span style="padding:6px 12px 4px; font-size:11px; font-weight:700; color:#8c9299">{{ g.title }}</span>
+                <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="4">
+                  <button type="button" key="{{ it.key }}" onClick="{{ it.onPickB }}" style="{{ it.styleB }}">
+                    <span style="flex:1 1 auto; text-align:left">{{ it.name }}</span>
+                    <span style="flex:0 0 auto; font-size:12px; color:#0052ff">{{ it.markB }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding-top:6px; border-top:1px solid #eef0f3">
+        <span style="font-size:11px; font-weight:700; color:#8c9299">장점</span>
+        <span style="font-size:12px; line-height:1.6; color:#41464d">17개를 4묶음으로 줄여 눈이 덜 피로, 신·구 상품 혼동 방지</span>
+        <span style="font-size:11px; font-weight:700; color:#8c9299">한계</span>
+        <span style="font-size:12px; line-height:1.6; color:#41464d">표 안 여러 행에서 열면 팝오버가 겹칠 수 있어 위치 처리 필요</span>
+      </div>
+    </div>
+
+    <div id="1c" style="flex:1 1 300px; min-width:300px; background:#ffffff; border:1px solid #e3e5e9; border-radius:24px; padding:24px 26px 28px; display:flex; flex-direction:column; gap:14px">
+      <div style="display:flex; align-items:center; gap:10px">
+        <span style="font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:#ffffff; background:#222222; padding:3px 9px; border-radius:100px">1c</span>
+        <span style="font-size:15px; font-weight:700">검색 + 2열 그리드</span>
+      </div>
+      <p style="margin:0; font-size:13px; line-height:1.65; color:#5b616e; text-wrap:pretty">'플러스', 'V링고'처럼 몇 글자만 쳐서 좁힙니다. 목록은 2열이라 스크롤이 거의 없습니다.</p>
+      <div data-pop="c" style="position:relative">
+        <button type="button" onClick="{{ toggleC }}" style="{{ btnCStyle }}">
+          <span style="flex:1 1 auto; text-align:center">{{ vC }}</span>
+          <span style="flex:0 0 auto; font-size:10px; color:#8c9299">▾</span>
+        </button>
+        <sc-if value="{{ openC }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute; z-index:20; top:44px; left:0; width:340px; background:#ffffff; border:1px solid #dee1e6; border-radius:18px; box-shadow:0 18px 44px rgba(20,22,26,0.16); padding:12px; display:flex; flex-direction:column; gap:10px">
+            <input type="text" value="{{ q }}" onChange="{{ onQ }}" placeholder="상품명 검색" style="height:36px; padding:0 14px; border:1px solid #dee1e6; border-radius:100px; background:#f7f7f7; font-size:13px; color:#1a1a1a; box-sizing:border-box; width:100%">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; max-height:240px; overflow-y:auto">
+              <sc-for list="{{ filtered }}" as="it" hint-placeholder-count="8">
+                <button type="button" key="{{ it.key }}" onClick="{{ it.onPickC }}" style="{{ it.styleC }}">{{ it.name }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ noHit }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:12px; color:#8c9299">일치하는 상품이 없습니다</span>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding-top:6px; border-top:1px solid #eef0f3">
+        <span style="font-size:11px; font-weight:700; color:#8c9299">장점</span>
+        <span style="font-size:12px; line-height:1.6; color:#41464d">상품이 더 늘어나도 그대로 사용, 입력 속도 가장 빠름</span>
+        <span style="font-size:11px; font-weight:700; color:#8c9299">한계</span>
+        <span style="font-size:12px; line-height:1.6; color:#41464d">화면 요소가 가장 무거움, 감청 표에는 과할 수 있음</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:#ffffff; border:1px solid #e3e5e9; border-radius:20px; padding:20px 24px; max-width:860px; display:flex; flex-direction:column; gap:8px">
+    <span style="font-size:14px; font-weight:700">제안</span>
+    <p style="margin:0; font-size:13px; line-height:1.75; color:#41464d; text-wrap:pretty">감청 표처럼 한 행씩 빠르게 채우는 화면에는 <strong>1b 그룹형 팝오버</strong>가 맞습니다. 값은 중앙에 깔끔하게 보이고, 신·구 상품이 섞여 잘못 고르는 일도 줄어듭니다. 상품이 30개 이상으로 늘어나거나 정량 업로드 화면처럼 검색이 필요해지면 그때 1c로 올리면 됩니다. 지금 당장 손을 덜 대는 쪽을 원하시면 1a만 반영해도 열린 목록의 어색함은 사라집니다.</p>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const GROUPS = [
+  { title: '기본형', items: ['패밀리', '홈', '신-홈', '프리미엄'] },
+  { title: '비즈 · 플러스', items: ['구-비즈', '신-비즈', '구-플러스', '신-플러스', 'K 플러스링', 'S 플러스링'] },
+  { title: '센트릭스 · ARS', items: ['구-센트릭스', '구-ARS', '신-ARS'] },
+  { title: 'V링고 · AI', items: ['V링고 베이직', 'V링고 플러스', 'V링고 프리미엄', 'AI 링고'] }
+];
+const FLAT = GROUPS.reduce((a, g) => a.concat(g.items), []);
+
+class Component extends DCLogic {
+  state = { vA: '패밀리', vB: '신-플러스', vC: 'V링고 플러스', openB: false, openC: false, q: '' };
+
+  componentDidMount() {
+    this._away = (e) => {
+      if (!this.state.openB && !this.state.openC) return;
+      if (e.target && e.target.closest && e.target.closest('[data-pop]')) return;
+      this.setState({ openB: false, openC: false });
+    };
+    this._esc = (e) => { if (e.key === 'Escape') this.setState({ openB: false, openC: false }); };
+    document.addEventListener('mousedown', this._away, true);
+    document.addEventListener('keydown', this._esc, true);
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener('mousedown', this._away, true);
+    document.removeEventListener('keydown', this._esc, true);
+  }
+
+  rowStyle(on) {
+    return 'display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; text-align:left; height:34px; padding:0 12px; border:none; border-radius:12px; cursor:pointer; font-size:13px; font-family:inherit; background:' +
+      (on ? '#eef4ff' : 'transparent') + '; color:' + (on ? '#0052ff' : '#41464d') + '; font-weight:' + (on ? '700' : '400');
+  }
+
+  cellStyle(on) {
+    return 'height:34px; padding:0 10px; border-radius:12px; border:1px solid ' + (on ? '#b6ccff' : '#eef0f3') + '; background:' + (on ? '#eef4ff' : '#f7f7f7') +
+      '; color:' + (on ? '#0052ff' : '#41464d') + '; font-size:12px; font-weight:' + (on ? '700' : '400') + '; font-family:inherit; cursor:pointer; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis';
+  }
+
+  btnStyle(open) {
+    return 'display:flex; align-items:center; gap:8px; width:100%; box-sizing:border-box; height:38px; padding:0 14px; border-radius:100px; cursor:pointer; font-size:13px; font-family:inherit; font-weight:700; color:#1a1a1a; background:#ffffff; border:1px solid ' + (open ? '#0052ff' : '#dee1e6');
+  }
+
+  renderVals() {
+    const s = this.state;
+    const q = (s.q || '').trim();
+    const hits = q ? FLAT.filter((p) => p.replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) >= 0) : FLAT;
+    return {
+      flat: FLAT,
+      vA: s.vA, onA: (e) => this.setState({ vA: e.target.value }),
+
+      vB: s.vB, openB: s.openB, btnBStyle: this.btnStyle(s.openB),
+      toggleB: () => this.setState({ openB: !s.openB, openC: false }),
+      groups: GROUPS.map((g) => ({
+        key: g.title, title: g.title,
+        items: g.items.map((name) => ({
+          key: g.title + name, name,
+          styleB: this.rowStyle(s.vB === name),
+          markB: s.vB === name ? '선택' : '',
+          onPickB: () => this.setState({ vB: name, openB: false })
+        }))
+      })),
+
+      vC: s.vC, openC: s.openC, btnCStyle: this.btnStyle(s.openC),
+      toggleC: () => this.setState({ openC: !s.openC, openB: false, q: '' }),
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }),
+      filtered: hits.map((name) => ({
+        key: 'c' + name, name,
+        styleC: this.cellStyle(s.vC === name),
+        onPickC: () => this.setState({ vC: name, openC: false, q: '' })
+      })),
+      noHit: hits.length === 0
+    };
+  }
+}
+
+</script>
+</body>
+</html>

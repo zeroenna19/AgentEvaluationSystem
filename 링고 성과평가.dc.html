@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/colors.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/typography.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/shape.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/styles.css">
+<script src="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/_ds_bundle.js"></script>
+<style>
+  body { margin:0; background:#ffffff; font-family:var(--font-sans); }
+  a { color:var(--color-primary); text-decoration:none; }
+  a:hover { color:var(--color-primary-active); }
+  textarea, input, button { font-family:var(--font-sans); }
+</style>
+</helmet>
+
+<div style="display:flex; min-height:100vh; background:var(--color-canvas); color:var(--color-ink)">
+
+  <aside style="width:252px; flex:0 0 252px; border-right:1px solid var(--color-hairline); padding:28px 20px; display:flex; flex-direction:column; gap:28px; position:sticky; top:0; height:100vh; box-sizing:border-box">
+    <div style="display:flex; flex-direction:column; gap:14px">
+      <img src="assets/airpass-logo.png" alt="airpass" style="width:132px; height:auto; display:block">
+      <div style="display:flex; flex-direction:column; gap:2px">
+        <div style="font-size:16px; font-weight:700; letter-spacing:-0.3px">링고 고객센터</div>
+        <div style="font-size:13px; color:var(--color-muted)">상담원 월별 성과평가</div>
+      </div>
+    </div>
+
+    <nav style="display:flex; flex-direction:column; gap:4px">
+      <sc-for list="{{ navItems }}" as="nav" hint-placeholder-count="4">
+        <button type="button" onClick="{{ nav.onClick }}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; border:none; cursor:pointer; text-align:left; border-radius:100px; padding:11px 16px; font-size:14px; font-weight:600; background:{{ nav.bg }}; color:{{ nav.fg }}">
+          <span>{{ nav.label }}</span>
+          <span style="font-family:var(--font-mono); font-size:12px; color:{{ nav.metaFg }}">{{ nav.meta }}</span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <div style="height:1px; background:var(--color-hairline)"></div>
+
+    <div style="display:flex; flex-direction:column; gap:10px">
+      <div style="font-size:12px; font-weight:600; letter-spacing:0.06em; color:var(--color-muted)">평가 진행률</div>
+      <div style="display:flex; align-items:baseline; gap:6px">
+        <span style="font-family:var(--font-mono); font-size:26px; font-weight:500; letter-spacing:-0.5px">{{ progressText }}</span>
+        <span style="font-size:13px; color:var(--color-muted)">/ 12명 제출</span>
+      </div>
+      <div style="height:6px; border-radius:100px; background:var(--color-surface-strong); overflow:hidden">
+        <div style="height:100%; border-radius:100px; background:var(--color-primary); width:{{ progressPct }}"></div>
+      </div>
+      <div style="font-size:13px; color:var(--color-body)">제출 마감 <span style="font-family:var(--font-mono)">08.10</span> (D-3)</div>
+    </div>
+
+    <div style="margin-top:auto; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:var(--radius-xl); background:var(--color-surface-soft)">
+      <img src="assets/kt-logo.png" alt="kt" style="width:34px; height:auto; display:block">
+      <div style="font-size:12px; line-height:1.45; color:var(--color-body)">kt 서비스<br>위탁운영 · airpass</div>
+    </div>
+  </aside>
+
+  <main style="flex:1; min-width:0; display:flex; flex-direction:column">
+
+    <header style="position:sticky; top:0; z-index:5; background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--color-hairline); padding:18px 40px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap">
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap">
+        <div style="font-size:var(--type-title-md-size); font-weight:600; letter-spacing:-0.2px; white-space:nowrap">{{ pageTitle }}</div>
+        <div style="display:flex; gap:4px; padding:4px; border-radius:100px; background:var(--color-surface-soft); flex:0 0 auto">
+          <sc-for list="{{ periods }}" as="p" hint-placeholder-count="3">
+            <button type="button" onClick="{{ p.onClick }}" style="border:none; cursor:pointer; border-radius:100px; padding:8px 16px; font-family:var(--font-mono); font-size:13px; font-weight:500; white-space:nowrap; background:{{ p.bg }}; color:{{ p.fg }}">{{ p.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap">
+        <div style="display:flex; gap:4px; padding:4px; border-radius:100px; border:1px solid var(--color-hairline); flex:0 1 auto; max-width:100%; overflow-x:auto">
+          <sc-for list="{{ teamTabs }}" as="t" hint-placeholder-count="4">
+            <button type="button" onClick="{{ t.onClick }}" style="border:none; cursor:pointer; border-radius:100px; padding:7px 14px; font-size:13px; font-weight:600; white-space:nowrap; flex:0 0 auto; background:{{ t.bg }}; color:{{ t.fg }}">{{ t.label }}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; padding-left:16px; border-left:1px solid var(--color-hairline); flex:0 0 auto; white-space:nowrap">
+          <div style="width:34px; height:34px; border-radius:100px; background:var(--color-surface-dark); color:var(--color-on-dark); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700">평</div>
+          <div style="display:flex; flex-direction:column">
+            <span style="font-size:13px; font-weight:600">이수민 QA팀장</span>
+            <span style="font-size:12px; color:var(--color-muted)">1차 평가자</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:32px 40px 72px; display:flex; flex-direction:column; gap:24px">
+
+        <section style="border-radius:var(--radius-xl); background:var(--color-surface-dark); color:var(--color-on-dark); padding:40px; display:flex; align-items:center; justify-content:space-between; gap:40px; flex-wrap:wrap">
+          <div style="display:flex; flex-direction:column; gap:16px; max-width:420px">
+            <x-import component-from-global-scope="DesignSystem_981b84.Badge" tone="brand" hint-size="auto,26px">{{ periodLabel }} 평가</x-import>
+            <div style="font-size:var(--type-display-md-size); line-height:1.05; letter-spacing:-1px; font-weight:400">센터 종합 성과 지수</div>
+            <div style="display:flex; align-items:baseline; gap:12px">
+              <span style="font-family:var(--font-mono); font-size:64px; font-weight:500; letter-spacing:-2px; line-height:1">{{ centerScore }}</span>
+              <span style="font-family:var(--font-mono); font-size:20px; font-weight:500; color:{{ centerDeltaColor }}">{{ centerDeltaText }}</span>
+            </div>
+            <p style="margin:0; font-size:15px; line-height:1.6; color:var(--color-on-dark-soft)">전월 대비 개선. 목표 <span style="font-family:var(--font-mono)">{{ targetText }}</span>점 기준 <span style="font-family:var(--font-mono)">{{ targetGapText }}</span>. QA 품질과 응대율이 상승을 견인했고, 평균처리시간(AHT)은 여전히 관리 지표입니다.</p>
+          </div>
+          <div style="display:flex; gap:16px; flex-wrap:wrap">
+            <sc-for list="{{ heroCards }}" as="h" hint-placeholder-count="3">
+              <div style="width:212px; box-sizing:border-box; border-radius:var(--radius-xl); background:var(--color-surface-dark-elevated); border:1px solid rgba(255,255,255,0.06); padding:24px; display:flex; flex-direction:column; gap:10px">
+                <span style="font-size:13px; color:var(--color-on-dark-soft)">{{ h.label }}</span>
+                <span style="font-family:var(--font-mono); font-size:32px; font-weight:500; letter-spacing:-1px">{{ h.value }}</span>
+                <span style="font-size:13px; color:{{ h.noteColor }}">{{ h.note }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:16px">
+          <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="6">
+            <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="product-light" style="padding:24px" hint-size="100%,150px">
+              <div style="display:flex; flex-direction:column; gap:12px">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+                  <span style="font-size:14px; color:var(--color-muted)">{{ k.label }}</span>
+                  <span style="font-size:12px; font-weight:600; color:var(--color-muted-soft)">목표 {{ k.target }}</span>
+                </div>
+                <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px">
+                  <div style="display:flex; align-items:baseline; gap:8px; white-space:nowrap">
+                    <span style="font-family:var(--font-mono); font-size:32px; font-weight:500; letter-spacing:-1px">{{ k.value }}</span>
+                    <span style="font-size:14px; color:var(--color-muted)">{{ k.unit }}</span>
+                  </div>
+                  <x-import component-from-global-scope="DesignSystem_981b84.Sparkline" values="{{ k.trend }}" direction="{{ k.dir }}" width="88" height="30" hint-size="88px,30px"></x-import>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px">
+                  <span style="font-family:var(--font-mono); font-size:14px; font-weight:500; color:{{ k.deltaColor }}">{{ k.delta }}</span>
+                  <span style="font-size:13px; color:var(--color-muted)">전월 대비</span>
+                </div>
+              </div>
+            </x-import>
+          </sc-for>
+        </section>
+
+        <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:16px">
+          <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="feature" hint-size="100%,400px">
+            <div style="display:flex; flex-direction:column; gap:20px">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px">
+                <div style="display:flex; flex-direction:column; gap:4px">
+                  <span style="font-size:var(--type-title-sm-size); font-weight:600">센터 종합 성과 추이</span>
+                  <span style="font-size:13px; color:var(--color-muted)">최근 6개월 · 가중 종합 점수</span>
+                </div>
+                <span style="font-size:13px; color:var(--color-muted)">목표선 <span style="font-family:var(--font-mono); color:var(--color-ink)">{{ targetText }}</span></span>
+              </div>
+              <x-import component-from-global-scope="DesignSystem_981b84.Chart" values="{{ trendValues }}" height="230" tone="brand" value-text="{{ centerScore }}" change-value="{{ centerDelta }}" hint-size="100%,260px"></x-import>
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; color:var(--color-muted)">
+                <sc-for list="{{ trendMonths }}" as="m" hint-placeholder-count="6">
+                  <span>{{ m }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </x-import>
+
+          <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="feature" hint-size="100%,400px">
+            <div style="display:flex; flex-direction:column; gap:20px">
+              <div style="display:flex; flex-direction:column; gap:4px">
+                <span style="font-size:var(--type-title-sm-size); font-weight:600">등급 분포</span>
+                <span style="font-size:13px; color:var(--color-muted)">{{ agentCountText }}명 · 상대평가 배분</span>
+              </div>
+              <div style="display:flex; height:10px; border-radius:100px; overflow:hidden; background:var(--color-surface-strong)">
+                <sc-for list="{{ gradeDist }}" as="g" hint-placeholder-count="5">
+                  <div style="height:100%; width:{{ g.pct }}; background:{{ g.bar }}"></div>
+                </sc-for>
+              </div>
+              <div style="display:flex; flex-direction:column">
+                <sc-for list="{{ gradeDist }}" as="g" hint-placeholder-count="5">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--color-hairline-soft)">
+                    <div style="display:flex; align-items:center; gap:10px">
+                      <span style="width:26px; height:26px; border-radius:100px; background:var(--color-surface-soft); color:{{ g.fg }}; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:12px; font-weight:700">{{ g.grade }}</span>
+                      <span style="font-size:14px; color:var(--color-body)">{{ g.range }}</span>
+                    </div>
+                    <div style="display:flex; align-items:baseline; gap:6px">
+                      <span style="font-family:var(--font-mono); font-size:var(--type-number-size); font-weight:500">{{ g.count }}</span>
+                      <span style="font-size:13px; color:var(--color-muted)">명</span>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </x-import>
+        </section>
+
+        <sc-if value="{{ showTeamCompare }}" hint-placeholder-val="{{ true }}">
+          <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:16px">
+            <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="soft" hint-size="100%,300px">
+              <div style="display:flex; flex-direction:column; gap:22px">
+                <div style="display:flex; flex-direction:column; gap:4px">
+                  <span style="font-size:var(--type-title-sm-size); font-weight:600">팀별 성과 비교</span>
+                  <span style="font-size:13px; color:var(--color-muted)">종합 점수 평균 · 목표 대비</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:18px">
+                  <sc-for list="{{ teamStats }}" as="t" hint-placeholder-count="3">
+                    <div style="display:flex; flex-direction:column; gap:8px">
+                      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px">
+                        <span style="font-size:14px; font-weight:600">{{ t.team }}</span>
+                        <span style="display:flex; align-items:baseline; gap:8px; white-space:nowrap">
+                          <span style="font-family:var(--font-mono); font-size:var(--type-number-size); font-weight:500">{{ t.score }}</span>
+                          <span style="font-family:var(--font-mono); font-size:13px; color:{{ t.deltaColor }}">{{ t.delta }}</span>
+                        </span>
+                      </div>
+                      <div style="height:8px; border-radius:100px; background:var(--color-canvas); overflow:hidden">
+                        <div style="height:100%; border-radius:100px; width:{{ t.pct }}; background:{{ t.bar }}"></div>
+                      </div>
+                      <span style="font-size:12px; color:var(--color-muted)">{{ t.note }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </x-import>
+
+            <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="feature" hint-size="100%,300px">
+              <div style="display:flex; flex-direction:column; gap:20px">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+                  <div style="display:flex; flex-direction:column; gap:4px">
+                    <span style="font-size:var(--type-title-sm-size); font-weight:600">코칭 우선 대상</span>
+                    <span style="font-size:13px; color:var(--color-muted)">목표 미달 · 지표 하락 상담원</span>
+                  </div>
+                  <x-import component-from-global-scope="DesignSystem_981b84.Button" variant="tertiary-text" size="standard" onClick="{{ goRank }}" hint-size="auto,40px">전체 보기</x-import>
+                </div>
+                <div style="display:flex; flex-direction:column">
+                  <sc-for list="{{ watchList }}" as="w" hint-placeholder-count="4">
+                    <div onClick="{{ w.onClick }}" style="cursor:pointer; display:flex; align-items:center; gap:14px; padding:14px 0; border-top:1px solid var(--color-hairline-soft)">
+                      <span style="width:36px; height:36px; flex:0 0 36px; border-radius:100px; background:var(--color-surface-strong); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700">{{ w.initial }}</span>
+                      <div style="display:flex; flex-direction:column; gap:2px; flex:1; min-width:0">
+                        <span style="font-size:14px; font-weight:600">{{ w.name }}</span>
+                        <span style="font-size:12px; color:var(--color-muted)">{{ w.team }} · {{ w.issue }}</span>
+                      </div>
+                      <span style="font-family:var(--font-mono); font-size:15px; font-weight:500">{{ w.score }}</span>
+                      <span style="font-family:var(--font-mono); font-size:13px; color:var(--color-semantic-down)">{{ w.delta }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </x-import>
+          </section>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isRank }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:32px 40px 72px; display:flex; flex-direction:column; gap:20px">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap">
+          <div style="display:flex; flex-direction:column; gap:6px">
+            <span style="font-size:var(--type-title-lg-size); letter-spacing:-0.4px">상담원 성과 랭킹</span>
+            <span style="font-size:14px; color:var(--color-body)">{{ periodLabel }} · {{ teamFilterLabel }} · 정렬 기준 <span style="font-weight:600; color:var(--color-ink)">{{ sortLabel }}</span></span>
+          </div>
+          <div style="display:flex; gap:10px">
+            <x-import component-from-global-scope="DesignSystem_981b84.Button" variant="secondary-light" size="standard" hint-size="auto,44px">CSV 내보내기</x-import>
+            <x-import component-from-global-scope="DesignSystem_981b84.Button" variant="primary" size="standard" onClick="{{ goEval }}" hint-size="auto,44px">평가 입력</x-import>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--color-hairline); border-radius:var(--radius-xl); overflow-x:auto; background:var(--color-canvas)"><div style="min-width:1180px">
+          <div style="display:grid; grid-template-columns:56px 1.5fr 1.1fr repeat(6, 0.85fr) 0.9fr 88px; align-items:center; gap:12px; padding:14px 24px; background:var(--color-surface-soft); font-size:12px; font-weight:600; color:var(--color-muted); white-space:nowrap">
+            <span>순위</span>
+            <span>상담원</span>
+            <span>소속</span>
+            <sc-for list="{{ metricCols }}" as="c" hint-placeholder-count="6">
+              <button type="button" onClick="{{ c.onClick }}" style="border:none; background:none; cursor:pointer; text-align:right; font-size:12px; font-weight:600; padding:0; color:{{ c.fg }}">{{ c.label }}{{ c.arrow }}</button>
+            </sc-for>
+            <button type="button" onClick="{{ sortByTotal }}" style="border:none; background:none; cursor:pointer; text-align:right; font-size:12px; font-weight:700; padding:0; color:{{ totalColFg }}">종합{{ totalArrow }}</button>
+            <span style="text-align:right">등급</span>
+          </div>
+          <sc-for list="{{ rankedRows }}" as="r" hint-placeholder-count="12">
+            <div onClick="{{ r.onClick }}" style="cursor:pointer; display:grid; grid-template-columns:56px 1.5fr 1.1fr repeat(6, 0.85fr) 0.9fr 88px; align-items:center; gap:12px; padding:{{ rowPad }} 24px; border-top:1px solid var(--color-hairline-soft); background:var(--color-canvas); white-space:nowrap" style-hover="background:var(--color-surface-soft)">
+              <span style="font-family:var(--font-mono); font-size:14px; font-weight:500; color:{{ r.rankColor }}">{{ r.rank }}</span>
+              <div style="display:flex; align-items:center; gap:12px; min-width:0">
+                <span style="width:34px; height:34px; flex:0 0 34px; border-radius:100px; background:{{ r.avatarBg }}; color:{{ r.avatarFg }}; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700">{{ r.initial }}</span>
+                <div style="display:flex; flex-direction:column; min-width:0">
+                  <span style="font-size:14px; font-weight:600">{{ r.name }}</span>
+                  <span style="font-family:var(--font-mono); font-size:11px; color:var(--color-muted)">{{ r.id }}</span>
+                </div>
+              </div>
+              <span style="font-size:13px; color:var(--color-body)">{{ r.team }}</span>
+              <span style="text-align:right; font-family:var(--font-mono); font-size:14px">{{ r.qa }}</span>
+              <span style="text-align:right; font-family:var(--font-mono); font-size:14px">{{ r.csat }}</span>
+              <span style="text-align:right; font-family:var(--font-mono); font-size:14px">{{ r.answer }}</span>
+              <span style="text-align:right; font-family:var(--font-mono); font-size:14px">{{ r.fcr }}</span>
+              <span style="text-align:right; font-family:var(--font-mono); font-size:14px; color:{{ r.ahtColor }}">{{ r.aht }}</span>
+              <span style="text-align:right; font-family:var(--font-mono); font-size:14px">{{ r.attend }}</span>
+              <span style="text-align:right; font-family:var(--font-mono); font-size:16px; font-weight:600">{{ r.total }}</span>
+              <span style="display:flex; justify-content:flex-end; align-items:center; gap:8px">
+                <span style="font-family:var(--font-mono); font-size:12px; color:{{ r.deltaColor }}">{{ r.delta }}</span>
+                <span style="min-width:26px; text-align:center; padding:4px 8px; border-radius:100px; background:var(--color-surface-soft); font-family:var(--font-mono); font-size:12px; font-weight:700; color:{{ r.gradeFg }}">{{ r.grade }}</span>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+
+        </div>
+        <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap; font-size:13px; color:var(--color-muted)">
+          <span>가중치 — QA 품질 30% · CSAT 25% · 응대율 15% · FCR 15% · 근태 10% · AHT 5%</span>
+          <span style="color:var(--color-muted-soft)">행을 클릭하면 개인 성과 상세로 이동합니다</span>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:32px 40px 72px; display:flex; flex-direction:column; gap:20px">
+        <div style="display:flex; gap:8px; overflow:auto; padding-bottom:4px">
+          <sc-for list="{{ agentChips }}" as="a" hint-placeholder-count="12">
+            <button type="button" onClick="{{ a.onClick }}" style="flex:0 0 auto; border:1px solid {{ a.border }}; cursor:pointer; border-radius:100px; padding:9px 16px; font-size:13px; font-weight:600; background:{{ a.bg }}; color:{{ a.fg }}">{{ a.name }}</button>
+          </sc-for>
+        </div>
+
+        <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:16px">
+          <div style="border-radius:var(--radius-xl); background:var(--color-surface-dark); color:var(--color-on-dark); padding:32px; display:flex; flex-direction:column; gap:24px">
+            <div style="display:flex; align-items:center; gap:16px">
+              <span style="width:56px; height:56px; border-radius:100px; background:var(--color-primary); color:var(--color-on-primary); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700">{{ sel.initial }}</span>
+              <div style="display:flex; flex-direction:column; gap:4px">
+                <span style="font-size:22px; font-weight:600; letter-spacing:-0.3px">{{ sel.name }}</span>
+                <span style="font-size:13px; color:var(--color-on-dark-soft)">{{ sel.team }} · <span style="font-family:var(--font-mono)">{{ sel.id }}</span> · 근속 {{ sel.tenure }}</span>
+              </div>
+            </div>
+            <div style="height:1px; background:rgba(255,255,255,0.12)"></div>
+            <div style="display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap">
+              <div style="display:flex; flex-direction:column; gap:6px">
+                <span style="font-size:13px; color:var(--color-on-dark-soft)">종합 점수</span>
+                <div style="display:flex; align-items:baseline; gap:10px">
+                  <span style="font-family:var(--font-mono); font-size:52px; font-weight:500; letter-spacing:-1.6px; line-height:1">{{ sel.total }}</span>
+                  <span style="font-family:var(--font-mono); font-size:16px; color:{{ sel.deltaColor }}">{{ sel.delta }}</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px">
+                <span style="font-size:13px; color:var(--color-on-dark-soft)">등급 / 센터 순위</span>
+                <div style="display:flex; align-items:baseline; gap:10px">
+                  <span style="font-family:var(--font-mono); font-size:32px; font-weight:600; line-height:1.1; white-space:nowrap">{{ sel.grade }}</span>
+                  <span style="font-family:var(--font-mono); font-size:16px; color:var(--color-on-dark-soft); white-space:nowrap">{{ sel.rankText }}</span>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--color-on-dark-soft)">
+                <span>목표 {{ targetText }}점</span>
+                <span style="font-family:var(--font-mono)">{{ sel.targetGap }}</span>
+              </div>
+              <div style="height:8px; border-radius:100px; background:rgba(255,255,255,0.12); overflow:hidden">
+                <div style="height:100%; border-radius:100px; background:var(--color-primary); width:{{ sel.totalPct }}"></div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; padding:20px; border-radius:var(--radius-xl); background:var(--color-surface-dark-elevated); border:1px solid rgba(255,255,255,0.06)">
+              <span style="font-size:12px; font-weight:600; letter-spacing:0.06em; color:var(--color-on-dark-soft)">평가자 요약</span>
+              <p style="margin:0; font-size:14px; line-height:1.6">{{ sel.summary }}</p>
+            </div>
+          </div>
+
+          <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="feature" hint-size="100%,420px">
+            <div style="display:flex; flex-direction:column; gap:22px">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+                <span style="font-size:var(--type-title-sm-size); font-weight:600">지표별 실적 · 목표 대비</span>
+                <span style="font-size:13px; color:var(--color-muted)">{{ periodLabel }}</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:16px">
+                <sc-for list="{{ sel.metrics }}" as="m" hint-placeholder-count="6">
+                  <div style="display:flex; flex-direction:column; gap:7px">
+                    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px">
+                      <span style="font-size:14px; color:var(--color-body); min-width:0">{{ m.label }} <span style="font-size:12px; color:var(--color-muted-soft)">({{ m.weight }})</span></span>
+                      <span style="display:flex; align-items:baseline; gap:10px; white-space:nowrap; flex:0 0 auto">
+                        <span style="font-family:var(--font-mono); font-size:15px; font-weight:500">{{ m.value }}</span>
+                        <span style="font-size:12px; color:var(--color-muted)">목표 {{ m.target }}</span>
+                        <span style="font-family:var(--font-mono); font-size:12px; font-weight:500; color:{{ m.toneColor }}">{{ m.gap }}</span>
+                      </span>
+                    </div>
+                    <div style="height:8px; border-radius:100px; background:var(--color-surface-strong); overflow:hidden; position:relative">
+                      <div style="height:100%; border-radius:100px; background:{{ m.bar }}; width:{{ m.pct }}"></div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </x-import>
+        </section>
+
+        <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap:16px">
+          <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="feature" hint-size="100%,340px">
+            <div style="display:flex; flex-direction:column; gap:20px">
+              <div style="display:flex; flex-direction:column; gap:4px">
+                <span style="font-size:var(--type-title-sm-size); font-weight:600">개인 성과 추이</span>
+                <span style="font-size:13px; color:var(--color-muted)">최근 6개월 종합 점수</span>
+              </div>
+              <x-import component-from-global-scope="DesignSystem_981b84.Chart" values="{{ sel.trend }}" height="200" tone="{{ sel.chartTone }}" value-text="{{ sel.total }}" change-value="{{ sel.deltaNum }}" hint-size="100%,240px"></x-import>
+              <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:12px; color:var(--color-muted)">
+                <sc-for list="{{ trendMonths }}" as="m" hint-placeholder-count="6">
+                  <span>{{ m }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </x-import>
+
+          <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="soft" hint-size="100%,340px">
+            <div style="display:flex; flex-direction:column; gap:18px">
+              <div style="display:flex; flex-direction:column; gap:4px">
+                <span style="font-size:var(--type-title-sm-size); font-weight:600">QA 모니터링 세부</span>
+                <span style="font-size:13px; color:var(--color-muted)">월 8콜 청취 평균 · 항목별 배점</span>
+              </div>
+              <div style="display:flex; flex-direction:column">
+                <sc-for list="{{ sel.qaItems }}" as="q" hint-placeholder-count="6">
+                  <div style="display:flex; align-items:center; gap:14px; padding:11px 0; border-bottom:1px solid var(--color-hairline); white-space:nowrap">
+                    <span style="flex:1; min-width:0; font-size:14px; color:var(--color-body)">{{ q.label }}</span>
+                    <div style="width:80px; height:6px; border-radius:100px; background:var(--color-canvas); overflow:hidden">
+                      <div style="height:100%; border-radius:100px; background:{{ q.bar }}; width:{{ q.pct }}"></div>
+                    </div>
+                    <span style="width:64px; text-align:right; font-family:var(--font-mono); font-size:13px; font-weight:500">{{ q.score }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </x-import>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isEval }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:32px 40px 72px; display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:16px; align-items:start">
+
+        <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="feature" hint-size="100%,520px">
+          <div style="display:flex; flex-direction:column; gap:24px">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+              <div style="display:flex; flex-direction:column; gap:4px">
+                <span style="font-size:var(--type-title-sm-size); font-weight:600">정량 지표 (자동 산출)</span>
+                <span style="font-size:13px; color:var(--color-muted)">{{ sel.name }} · {{ periodLabel }} · 원천 데이터 연동</span>
+              </div>
+              <x-import component-from-global-scope="DesignSystem_981b84.Badge" tone="neutral" hint-size="auto,26px">수정 불가</x-import>
+            </div>
+            <div style="display:flex; flex-direction:column">
+              <sc-for list="{{ sel.metrics }}" as="m" hint-placeholder-count="6">
+                <div style="display:flex; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--color-hairline-soft); white-space:nowrap">
+                  <span style="flex:1; min-width:0; font-size:14px; color:var(--color-body)">{{ m.label }}</span>
+                  <span style="font-size:12px; color:var(--color-muted-soft)">가중 {{ m.weight }}</span>
+                  <span style="width:88px; text-align:right; font-family:var(--font-mono); font-size:15px; font-weight:500">{{ m.value }}</span>
+                  <span style="width:64px; text-align:right; font-family:var(--font-mono); font-size:13px; color:{{ m.toneColor }}">{{ m.points }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-radius:var(--radius-xl); background:var(--color-surface-soft)">
+              <span style="font-size:14px; font-weight:600">정량 합산 점수 (85%)</span>
+              <span style="font-family:var(--font-mono); font-size:26px; font-weight:500; letter-spacing:-0.6px">{{ sel.total }}</span>
+            </div>
+          </div>
+        </x-import>
+
+        <x-import component-from-global-scope="DesignSystem_981b84.Card" variant="feature" hint-size="100%,520px">
+          <div style="display:flex; flex-direction:column; gap:24px">
+            <div style="display:flex; flex-direction:column; gap:4px">
+              <span style="font-size:var(--type-title-sm-size); font-weight:600">정성 평가 (15%)</span>
+              <span style="font-size:13px; color:var(--color-muted)">평가자 판단 항목 · 1~5점</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:20px">
+              <sc-for list="{{ qualItems }}" as="q" hint-placeholder-count="3">
+                <div style="display:flex; flex-direction:column; gap:10px">
+                  <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px">
+                    <span style="font-size:14px; font-weight:600">{{ q.label }}</span>
+                    <span style="font-size:12px; color:var(--color-muted)">{{ q.hint }}</span>
+                  </div>
+                  <div style="display:flex; gap:8px">
+                    <sc-for list="{{ q.options }}" as="o" hint-placeholder-count="5">
+                      <button type="button" onClick="{{ o.onClick }}" style="flex:1; cursor:pointer; border:1px solid {{ o.border }}; border-radius:100px; padding:10px 0; font-family:var(--font-mono); font-size:14px; font-weight:500; background:{{ o.bg }}; color:{{ o.fg }}">{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <span style="font-size:14px; font-weight:600">종합 의견 · 코칭 계획</span>
+              <textarea value="{{ comment }}" onChange="{{ setComment }}" placeholder="강점, 개선 포인트, 다음 달 코칭 계획을 기록하세요." style="width:100%; box-sizing:border-box; min-height:104px; resize:vertical; border-radius:16px; border:1px solid var(--color-hairline); padding:14px 16px; font-size:14px; line-height:1.6; color:var(--color-ink); outline:none"></textarea>
+              <span style="font-size:12px; color:var(--color-muted)">{{ commentCount }} / 500자</span>
+            </div>
+
+            <div style="height:1px; background:var(--color-hairline)"></div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap">
+              <div style="display:flex; flex-direction:column; gap:4px; white-space:nowrap">
+                <span style="font-size:13px; color:var(--color-muted)">최종 평가 점수 / 등급</span>
+                <div style="display:flex; align-items:baseline; gap:12px">
+                  <span style="font-family:var(--font-mono); font-size:36px; font-weight:500; letter-spacing:-1px">{{ finalScore }}</span>
+                  <span style="padding:5px 12px; border-radius:100px; background:var(--color-surface-soft); font-family:var(--font-mono); font-size:14px; font-weight:700; color:{{ finalGradeFg }}">{{ finalGrade }}</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px">
+                <x-import component-from-global-scope="DesignSystem_981b84.Button" variant="secondary-light" size="standard" hint-size="auto,44px">임시 저장</x-import>
+                <x-import component-from-global-scope="DesignSystem_981b84.Button" variant="primary" size="standard" onClick="{{ submit }}" hint-size="auto,44px">{{ submitLabel }}</x-import>
+              </div>
+            </div>
+          </div>
+        </x-import>
+      </div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;targetScore&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:88,&quot;min&quot;:70,&quot;max&quot;:100,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;평가 기준&quot;,&quot;label&quot;:&quot;목표 종합점수&quot;},&quot;showTeamCompare&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;레이아웃&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;표준&quot;,&quot;고밀도&quot;],&quot;default&quot;:&quot;표준&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;레이아웃&quot;}}">
+const RAW = [
+  ["김지현","가입·요금 1팀","LG-2041",4.78,96.4,98.2,91.4,208,99.4,"4년 2개월"],
+  ["박서준","가입·요금 1팀","LG-2087",4.61,93.8,96.5,88.2,221,98.2,"2년 8개월"],
+  ["이하늘","가입·요금 1팀","LG-2112",4.42,90.1,94.8,84.6,236,97.1,"1년 11개월"],
+  ["최민영","가입·요금 1팀","LG-2160",4.05,84.6,91.2,79.4,262,94.8,"10개월"],
+  ["정우성","인터넷·TV 2팀","LG-3018",4.69,95.2,97.1,90.2,214,98.8,"5년 1개월"],
+  ["한서영","인터넷·TV 2팀","LG-3055",4.53,91.6,95.4,86.8,229,97.6,"3년 4개월"],
+  ["오지훈","인터넷·TV 2팀","LG-3091",4.21,87.2,92.6,81.5,251,95.4,"1년 6개월"],
+  ["유가은","인터넷·TV 2팀","LG-3130",3.92,81.4,89.4,76.2,274,93.2,"7개월"],
+  ["강태리","해지방어 3팀","LG-4009",4.74,94.6,97.8,92.6,218,99.0,"6년 3개월"],
+  ["신재현","해지방어 3팀","LG-4042",4.48,90.8,94.2,87.4,233,96.8,"2년 2개월"],
+  ["문채원","해지방어 3팀","LG-4077",4.16,86.4,91.8,80.8,258,95.2,"1년 3개월"],
+  ["배성호","해지방어 3팀","LG-4104",3.78,79.2,87.6,73.4,288,91.6,"5개월"]
+];
+const PERIODS = [["2026.05",0.965],["2026.06",0.983],["2026.07",1]];
+const MONTHS = ["02월","03월","04월","05월","06월","07월"];
+const QA_ITEMS = [["첫인사·종결처리",15],["문의 정확 파악",20],["정보 정확성",25],["공감·경청 표현",15],["규정·스크립트 준수",15],["후처리 기록",10]];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const n1 = v => v.toFixed(1);
+
+class Component extends DCLogic {
+  state = { tab: "dash", pi: 2, team: "전체", sortKey: "total", dir: -1, sel: 4, qual: { a: 4, b: 4, c: 3 }, comment: "", submitted: false };
+
+  target() { return this.props.targetScore ?? 88; }
+
+  agents(pi) {
+    const f = PERIODS[pi][1];
+    return RAW.map((r, i) => {
+      const [name, team, id, csat, qa, answer, fcr, aht, attend, tenure] = r;
+      const a = {
+        name, team, id, tenure, initial: name.slice(0, 1),
+        csat: clamp(csat * f, 1, 5), qa: clamp(qa * f, 0, 100), answer: clamp(answer * f, 0, 100),
+        fcr: clamp(fcr * f, 0, 100), aht: Math.round(aht / f), attend: clamp(attend * f, 0, 100)
+      };
+      a.ahtScore = clamp(100 - (a.aht - 205) * 0.55, 0, 100);
+      a.total = a.qa * 0.30 + (a.csat / 5) * 100 * 0.25 + a.answer * 0.15 + a.fcr * 0.15 + a.attend * 0.10 + a.ahtScore * 0.05;
+      const prev = pi > 0 ? null : null;
+      a.idx = i;
+      return a;
+    });
+  }
+
+  withDeltas(pi) {
+    const cur = this.agents(pi);
+    const prev = this.agents(Math.max(0, pi - 1));
+    return cur.map((a, i) => {
+      const base = pi === 0 ? a.total - 0.9 - (i % 4) * 0.35 : prev[i].total;
+      a.delta = a.total - base;
+      const wob = [0.4, -0.9, 1.1, -0.5, 0.7];
+      a.trend = MONTHS.map((m, k) => +(a.total - (5 - k) * (a.delta > 0 ? 0.85 : 0.45) + wob[(i + k) % 5] * 0.6).toFixed(1));
+      a.trend[5] = +a.total.toFixed(1);
+      a.grade = a.total >= 92 ? "S" : a.total >= 87 ? "A" : a.total >= 81 ? "B" : a.total >= 75 ? "C" : "D";
+      return a;
+    });
+  }
+
+  gradeFg(g) {
+    return g === "S" ? "var(--color-primary)" : g === "A" ? "var(--color-semantic-up)" : g === "B" ? "var(--color-ink)" : g === "C" ? "var(--color-muted)" : "var(--color-semantic-down)";
+  }
+  deltaColor(d) { return d >= 0 ? "var(--color-semantic-up)" : "var(--color-semantic-down)"; }
+  deltaText(d) { return (d >= 0 ? "+" : "") + n1(d); }
+
+  metricsOf(a) {
+    const T = { qa: 92, csat: 4.5, answer: 95, fcr: 88, aht: 220, attend: 98 };
+    const row = (label, weight, value, target, pct, gapNum, points) => ({
+      label, weight, value, target, pct: clamp(pct, 4, 100).toFixed(1) + "%",
+      gap: (gapNum >= 0 ? "+" : "") + n1(gapNum),
+      toneColor: gapNum >= 0 ? "var(--color-semantic-up)" : "var(--color-semantic-down)",
+      bar: gapNum >= 0 ? "var(--color-primary)" : "var(--color-muted-soft)",
+      points: points.toFixed(1)
+    });
+    return [
+      row("QA 품질평가", "30%", n1(a.qa) + "점", "92.0", a.qa, a.qa - T.qa, a.qa * 0.3),
+      row("CSAT 고객만족", "25%", a.csat.toFixed(2) + "점", "4.50", a.csat / 5 * 100, (a.csat - T.csat) * 20, a.csat / 5 * 100 * 0.25),
+      row("응대율", "15%", n1(a.answer) + "%", "95.0", a.answer, a.answer - T.answer, a.answer * 0.15),
+      row("FCR 1회 해결률", "15%", n1(a.fcr) + "%", "88.0", a.fcr, a.fcr - T.fcr, a.fcr * 0.15),
+      row("근태·스케줄 준수", "10%", n1(a.attend) + "%", "98.0", a.attend, a.attend - T.attend, a.attend * 0.1),
+      row("AHT 평균처리", "5%", a.aht + "초", "220초", a.ahtScore, T.aht - a.aht, a.ahtScore * 0.05)
+    ];
+  }
+
+  qaItemsOf(a) {
+    return QA_ITEMS.map(([label, max], k) => {
+      const ratio = clamp(a.qa / 100 + [0.03, -0.05, 0.01, 0.04, -0.02, -0.07][k], 0.55, 1);
+      const s = max * ratio;
+      return {
+        label, score: n1(s) + " / " + max, pct: (ratio * 100).toFixed(1) + "%",
+        bar: ratio >= 0.9 ? "var(--color-primary)" : "var(--color-muted-soft)"
+      };
+    });
+  }
+
+  renderVals() {
+    const st = this.state, pi = st.pi, T = this.target();
+    const all = this.withDeltas(pi);
+    const filtered = st.team === "전체" ? all : all.filter(a => a.team === st.team);
+    const byTotal = [...all].sort((x, y) => y.total - x.total);
+    const rankOf = a => byTotal.findIndex(b => b.idx === a.idx) + 1;
+
+    const center = all.reduce((s, a) => s + a.total, 0) / all.length;
+    const centerPrev = all.reduce((s, a) => s + (a.total - a.delta), 0) / all.length;
+    const cDelta = center - centerPrev;
+
+    const avg = k => all.reduce((s, a) => s + a[k], 0) / all.length;
+    const avgD = k => all.reduce((s, a) => s + (a[k] - a[k] * 0.99), 0) / all.length;
+    const kpiTrend = (v, up) => [0, 1, 2, 3, 4, 5].map(k => +(v - (5 - k) * (up ? 0.5 : -0.4) + [0.2, -0.3, 0.35, -0.15, 0.1, 0][k]).toFixed(2));
+
+    const kpis = [
+      { label: "QA 품질평가 평균", value: n1(avg("qa")), unit: "점", target: "92.0", d: 1.4 },
+      { label: "CSAT 고객만족도", value: avg("csat").toFixed(2), unit: "점", target: "4.50", d: 0.06 },
+      { label: "응대율", value: n1(avg("answer")), unit: "%", target: "95.0", d: 0.9 },
+      { label: "FCR 1회 해결률", value: n1(avg("fcr")), unit: "%", target: "88.0", d: 1.2 },
+      { label: "AHT 평균처리시간", value: Math.round(avg("aht")) + "", unit: "초", target: "220초", d: -6 },
+      { label: "근태·스케줄 준수율", value: n1(avg("attend")), unit: "%", target: "98.0", d: 0.3 }
+    ].map(k => {
+      const good = k.label.indexOf("AHT") === 0 ? k.d < 0 : k.d >= 0;
+      return {
+        ...k, delta: (k.d >= 0 ? "+" : "") + k.d,
+        deltaColor: good ? "var(--color-semantic-up)" : "var(--color-semantic-down)",
+        dir: good ? "up" : "down",
+        trend: kpiTrend(parseFloat(k.value), good)
+      };
+    });
+
+    const gradeDefs = [["S", "92점 이상", "var(--color-primary)"], ["A", "87 – 91.9", "var(--color-semantic-up)"], ["B", "81 – 86.9", "var(--color-ink)"], ["C", "75 – 80.9", "var(--color-muted)"], ["D", "75점 미만", "var(--color-semantic-down)"]];
+    const gradeDist = gradeDefs.map(([g, range, fg]) => {
+      const count = all.filter(a => a.grade === g).length;
+      return { grade: g, range, fg, count, pct: (count / all.length * 100).toFixed(1) + "%", bar: count ? fg : "transparent" };
+    });
+
+    const teamNames = ["가입·요금 1팀", "인터넷·TV 2팀", "해지방어 3팀"];
+    const teamStats = teamNames.map(tn => {
+      const g = all.filter(a => a.team === tn);
+      const s = g.reduce((x, a) => x + a.total, 0) / g.length;
+      const d = g.reduce((x, a) => x + a.delta, 0) / g.length;
+      const top = [...g].sort((x, y) => y.total - x.total)[0];
+      return {
+        team: tn, score: n1(s), delta: this.deltaText(d), deltaColor: this.deltaColor(d),
+        pct: clamp(s / 100 * 100, 4, 100).toFixed(1) + "%",
+        bar: s >= T ? "var(--color-primary)" : "var(--color-muted-soft)",
+        note: g.length + "명 · 최고 " + top.name + " " + n1(top.total) + "점 · 목표 " + (s >= T ? "달성" : "미달 " + n1(s - T))
+      };
+    });
+
+    const watchList = [...all].sort((x, y) => x.total - y.total).slice(0, 4).map(a => {
+      const m = this.metricsOf(a);
+      const worst = [...m].sort((x, y) => parseFloat(x.gap) - parseFloat(y.gap))[0];
+      return {
+        initial: a.initial, name: a.name, team: a.team, score: n1(a.total),
+        delta: this.deltaText(a.delta), issue: worst.label + " " + worst.gap,
+        onClick: () => this.setState({ tab: "detail", sel: a.idx })
+      };
+    });
+
+    const metricDefs = [["qa", "QA"], ["csat", "CSAT"], ["answer", "응대율"], ["fcr", "FCR"], ["aht", "AHT"], ["attend", "근태"]];
+    const sortKey = st.sortKey;
+    const sorted = [...filtered].sort((x, y) => {
+      const s = sortKey === "aht" ? -1 : 1;
+      return (y[sortKey] - x[sortKey]) * s * (st.dir === -1 ? 1 : -1);
+    });
+    const rankedRows = sorted.map(a => ({
+      rank: rankOf(a), rankColor: rankOf(a) <= 3 ? "var(--color-primary)" : "var(--color-muted)",
+      initial: a.initial, name: a.name, id: a.id, team: a.team,
+      avatarBg: a.grade === "S" ? "var(--color-primary)" : "var(--color-surface-strong)",
+      avatarFg: a.grade === "S" ? "var(--color-on-primary)" : "var(--color-ink)",
+      qa: n1(a.qa), csat: a.csat.toFixed(2), answer: n1(a.answer), fcr: n1(a.fcr),
+      aht: a.aht + "s", ahtColor: a.aht > 240 ? "var(--color-semantic-down)" : "var(--color-ink)",
+      attend: n1(a.attend), total: n1(a.total), grade: a.grade, gradeFg: this.gradeFg(a.grade),
+      delta: this.deltaText(a.delta), deltaColor: this.deltaColor(a.delta),
+      onClick: () => this.setState({ tab: "detail", sel: a.idx })
+    }));
+
+    const metricCols = metricDefs.map(([key, label]) => ({
+      label, arrow: sortKey === key ? (st.dir === -1 ? " ↓" : " ↑") : "",
+      fg: sortKey === key ? "var(--color-primary)" : "var(--color-muted)",
+      onClick: () => this.setState(s => ({ sortKey: key, dir: s.sortKey === key ? -s.dir : -1 }))
+    }));
+
+    const a = all[st.sel];
+    const metrics = this.metricsOf(a);
+    const rk = rankOf(a);
+    const sel = {
+      ...a, total: n1(a.total), deltaNum: +n1(a.delta), delta: this.deltaText(a.delta),
+      deltaColor: this.deltaColor(a.delta), rankText: rk + "위 / " + all.length + "명",
+      grade: a.grade, totalPct: clamp(a.total, 4, 100).toFixed(1) + "%",
+      targetGap: (a.total >= T ? "목표 달성 +" : "목표 미달 ") + n1(a.total - T),
+      chartTone: a.delta >= 0 ? "up" : "down",
+      metrics, qaItems: this.qaItemsOf(a),
+      summary: a.total >= T
+        ? a.name + " 상담원은 QA " + n1(a.qa) + "점, CSAT " + a.csat.toFixed(2) + "점으로 목표를 상회합니다. 상위 등급 유지를 위해 신규 상담원 멘토링 배정을 권고합니다."
+        : a.name + " 상담원은 " + metrics.slice().sort((x, y) => parseFloat(x.gap) - parseFloat(y.gap))[0].label + " 항목이 목표에 미달합니다. 주 1회 콜 청취 코칭과 스크립트 재교육이 필요합니다."
+    };
+
+    const qualDefs = [["a", "고객 응대 태도", "공감·경청·언어 예절"], ["b", "업무 지식·정확성", "요금/상품 지식, 오안내 여부"], ["c", "협업·조직 기여", "지식공유, 스케줄 협조"]];
+    const qualItems = qualDefs.map(([key, label, hint]) => ({
+      label, hint,
+      options: [1, 2, 3, 4, 5].map(v => {
+        const on = st.qual[key] === v;
+        return {
+          label: v + "", bg: on ? "var(--color-primary)" : "var(--color-canvas)",
+          fg: on ? "var(--color-on-primary)" : "var(--color-body)",
+          border: on ? "var(--color-primary)" : "var(--color-hairline)",
+          onClick: () => this.setState(s => ({ qual: { ...s.qual, [key]: v } }))
+        };
+      })
+    }));
+    const qualScore = (st.qual.a + st.qual.b + st.qual.c) / 15 * 100;
+    const finalNum = a.total * 0.85 + qualScore * 0.15;
+    const finalGrade = finalNum >= 92 ? "S" : finalNum >= 87 ? "A" : finalNum >= 81 ? "B" : finalNum >= 75 ? "C" : "D";
+
+    const navDefs = [["dash", "종합 대시보드", ""], ["rank", "상담원 랭킹", all.length + "명"], ["detail", "개인 성과 상세", ""], ["eval", "평가 입력", "5건"]];
+    const titles = { dash: "월별 성과 종합", rank: "상담원 랭킹", detail: "개인 성과 상세", eval: "평가 입력 · 확정" };
+
+    return {
+      navItems: navDefs.map(([key, label, meta]) => ({
+        label, meta, onClick: () => this.setState({ tab: key }),
+        bg: st.tab === key ? "var(--color-surface-dark)" : "transparent",
+        fg: st.tab === key ? "var(--color-on-dark)" : "var(--color-body)",
+        metaFg: st.tab === key ? "var(--color-on-dark-soft)" : "var(--color-muted-soft)"
+      })),
+      periods: PERIODS.map(([label], i) => ({
+        label, onClick: () => this.setState({ pi: i }),
+        bg: st.pi === i ? "var(--color-canvas)" : "transparent",
+        fg: st.pi === i ? "var(--color-ink)" : "var(--color-muted)"
+      })),
+      teamTabs: ["전체", ...teamNames].map(tn => ({
+        label: tn, onClick: () => this.setState({ team: tn }),
+        bg: st.team === tn ? "var(--color-surface-dark)" : "transparent",
+        fg: st.team === tn ? "var(--color-on-dark)" : "var(--color-body)"
+      })),
+      isDash: st.tab === "dash", isRank: st.tab === "rank", isDetail: st.tab === "detail", isEval: st.tab === "eval",
+      pageTitle: titles[st.tab], periodLabel: PERIODS[pi][0], teamFilterLabel: st.team,
+      progressText: "7", progressPct: "58%",
+      centerScore: n1(center), centerDelta: +n1(cDelta), centerDeltaText: this.deltaText(cDelta),
+      centerDeltaColor: this.deltaColor(cDelta),
+      targetText: T + "", targetGapText: (center >= T ? "달성 +" : "미달 ") + n1(center - T),
+      heroCards: [
+        { label: "평가 대상", value: all.length + "명", note: "3개 팀 운영", noteColor: "var(--color-on-dark-soft)" },
+        { label: "목표 달성", value: all.filter(x => x.total >= T).length + "명", note: "목표 " + T + "점 이상", noteColor: "var(--color-semantic-up)" },
+        { label: "코칭 필요", value: all.filter(x => x.total < 81).length + "명", note: "B등급 미만", noteColor: "var(--color-semantic-down)" }
+      ],
+      kpis, gradeDist, teamStats, watchList, metricCols, rankedRows,
+      showTeamCompare: this.props.showTeamCompare ?? true,
+      rowPad: (this.props.density ?? "표준") === "고밀도" ? "10px" : "16px",
+      agentCountText: all.length + "",
+      trendValues: MONTHS.map((m, k) => +(center - (5 - k) * 0.75 + [0.3, -0.4, 0.5, -0.2, 0.15, 0][k]).toFixed(1)),
+      trendMonths: MONTHS,
+      sortLabel: sortKey === "total" ? "종합 점수" : (metricDefs.find(d => d[0] === sortKey) || ["", ""])[1],
+      sortByTotal: () => this.setState(s => ({ sortKey: "total", dir: s.sortKey === "total" ? -s.dir : -1 })),
+      totalArrow: sortKey === "total" ? (st.dir === -1 ? " ↓" : " ↑") : "",
+      totalColFg: sortKey === "total" ? "var(--color-primary)" : "var(--color-muted)",
+      goRank: () => this.setState({ tab: "rank" }),
+      goEval: () => this.setState({ tab: "eval" }),
+      agentChips: all.map(x => ({
+        name: x.name, onClick: () => this.setState({ sel: x.idx }),
+        bg: x.idx === st.sel ? "var(--color-surface-dark)" : "var(--color-canvas)",
+        fg: x.idx === st.sel ? "var(--color-on-dark)" : "var(--color-body)",
+        border: x.idx === st.sel ? "var(--color-surface-dark)" : "var(--color-hairline)"
+      })),
+      sel, qualItems,
+      comment: st.comment,
+      setComment: e => this.setState({ comment: e.target.value.slice(0, 500) }),
+      commentCount: st.comment.length + "",
+      finalScore: n1(finalNum), finalGrade, finalGradeFg: this.gradeFg(finalGrade),
+      submitLabel: st.submitted ? "제출 완료 ✓" : "평가 확정 · 제출",
+      submit: () => this.setState({ submitted: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

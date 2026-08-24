@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/colors.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/typography.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/tokens/shape.css">
+<link rel="stylesheet" href="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/styles.css">
+<script src="_ds/design-system-01-981b84bc-6f07-4503-8438-f791c06fd2b3/_ds_bundle.js"></script>
+<style>
+  body { margin:0; background:#f7f7f7; font-family:var(--font-sans, 'Freesentation'), sans-serif; }
+  a { color:#0052ff; text-decoration:none; }
+  a:hover { color:#003ecc; }
+  input, select, button, textarea { font-family:inherit; }
+  input::placeholder { color:#a8acb3; }
+</style>
+</helmet>
+
+<div style="min-height:100vh; background:#f7f7f7; color:#0a0b0d; padding-bottom:80px">
+
+  <div style="position:sticky; top:0; z-index:20; background:#ffffff; border-bottom:1px solid #dee1e6">
+    <div style="max-width:1360px; margin:0 auto; padding:0 32px; height:64px; display:flex; align-items:center; justify-content:space-between; gap:24px">
+      <div style="display:flex; align-items:center; gap:14px; min-width:0">
+        <img src="assets/airpass-logo.png" alt="airpass" style="width:96px; height:auto; display:block">
+        <span style="width:1px; height:22px; background:#dee1e6"></span>
+        <span style="font-size:15px; font-weight:700; letter-spacing:-0.2px; white-space:nowrap">링고 모니터링 평가표</span>
+        <span style="width:1px; height:22px; background:#dee1e6"></span>
+        <div style="display:flex; gap:8px; align-items:center">
+          <sc-for list="{{ navs }}" as="n" hint-placeholder-count="2">
+            <button type="button" onClick="{{ n.onPick }}" style="{{ n.style }}">{{ n.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px">
+        <span style="font-size:13px; color:#7c828a; white-space:nowrap">{{ saveLabel }}</span>
+        <button type="button" onClick="{{ onSave }}" style="height:40px; padding:0 22px; border:none; border-radius:100px; background:#0052ff; color:#ffffff; font-size:14px; font-weight:700; cursor:pointer; transition:background 150ms ease; white-space:nowrap" style-hover="background:#003ecc">평가 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ isMon }}" hint-placeholder-val="{{ true }}">
+  <div style="max-width:1360px; margin:0 auto; padding:32px; display:flex; flex-wrap:wrap; gap:24px; align-items:flex-start">
+
+    <div style="display:flex; flex-direction:column; gap:24px; min-width:0; flex:9 1 560px">
+
+      <div style="background:#ffffff; border:1px solid #dee1e6; border-radius:24px; padding:32px">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:24px">
+          <h2 style="margin:0; font-size:20px; font-weight:400; letter-spacing:-0.6px">평가 정보</h2>
+          <span style="font-size:12px; color:#7c828a">평가 회차를 바꾸면 저장된 입력값을 불러옵니다</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px,1fr)); gap:20px 24px">
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">팀</span>
+            <select value="{{ meta.team }}" onChange="{{ onTeam }}" style="height:48px; padding:0 14px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; color:#0a0b0d; cursor:pointer">
+              <sc-for list="{{ teams }}" as="t" hint-placeholder-count="3"><option value="{{ t }}">{{ t }}</option></sc-for>
+            </select>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">평가 차수</span>
+            <div style="display:flex; gap:8px; min-height:48px; align-items:center; flex-wrap:wrap">
+              <sc-for list="{{ rounds }}" as="r" hint-placeholder-count="2">
+                <button type="button" onClick="{{ r.onPick }}" style="{{ r.style }}">{{ r.label }}</button>
+              </sc-for>
+            </div>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">업무 유형</span>
+            <div style="display:flex; gap:8px; min-height:48px; align-items:center; flex-wrap:wrap">
+              <sc-for list="{{ types }}" as="t" hint-placeholder-count="2">
+                <button type="button" onClick="{{ t.onPick }}" style="{{ t.style }}">{{ t.label }}</button>
+              </sc-for>
+            </div>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">상담원</span>
+            <select value="{{ meta.agent }}" onChange="{{ onAgent }}" style="height:48px; padding:0 14px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; color:#0a0b0d; cursor:pointer">
+              <sc-for list="{{ agents }}" as="a" hint-placeholder-count="8"><option value="{{ a }}">{{ a }}</option></sc-for>
+            </select>
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">고객 전화번호</span>
+            <input type="text" key="{{ metaKey }}" defaultValue="{{ meta.phone }}" onChange="{{ onPhone }}" placeholder="02-0000-0000" style="height:48px; padding:0 16px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; font-family:'JetBrains Mono', monospace; color:#0a0b0d">
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">업체명</span>
+            <input type="text" key="{{ metaKey }}" defaultValue="{{ meta.company }}" onChange="{{ onCompany }}" placeholder="예) 동방반점" style="height:48px; padding:0 16px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; color:#0a0b0d">
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">평가일</span>
+            <input type="date" key="{{ metaKey }}" defaultValue="{{ meta.date }}" onChange="{{ onDate }}" style="height:48px; padding:0 16px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; font-family:'JetBrains Mono', monospace; color:#0a0b0d">
+          </label>
+
+          <label style="display:flex; flex-direction:column; gap:8px">
+            <span style="font-size:12px; font-weight:700; color:#5b616e; letter-spacing:0.2px">평가자(강사)</span>
+            <input type="text" key="{{ metaKey }}" defaultValue="{{ meta.evaluator }}" onChange="{{ onEvaluator }}" placeholder="이름 입력" style="height:48px; padding:0 16px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; color:#0a0b0d">
+          </label>
+        </div>
+      </div>
+
+      <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="6">
+        <div style="background:#ffffff; border:1px solid #dee1e6; border-radius:24px; padding:28px 32px 8px">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:16px; border-bottom:1px solid #dee1e6">
+            <div style="display:flex; align-items:baseline; gap:12px; min-width:0">
+              <h3 style="margin:0; font-size:18px; font-weight:400; letter-spacing:-0.4px; white-space:nowrap">{{ sec.title }}</h3>
+              <span style="font-size:12px; color:#7c828a; white-space:nowrap">{{ sec.note }}</span>
+            </div>
+            <span style="font-size:14px; font-family:'JetBrains Mono', monospace; color:#5b616e; white-space:nowrap">{{ sec.tally }}</span>
+          </div>
+
+          <sc-for list="{{ sec.items }}" as="it" hint-placeholder-count="3">
+            <div style="display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px 24px; padding:20px 0; border-bottom:1px solid #eef0f3; align-items:start">
+              <div style="min-width:0">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px">
+                  <span style="{{ it.tagStyle }}">{{ it.tag }}</span>
+                  <span style="font-size:11px; font-family:'JetBrains Mono', monospace; color:#a8acb3">배점 {{ it.max }}</span>
+                </div>
+                <p style="margin:0; font-size:14px; line-height:1.5; color:#0a0b0d; text-wrap:pretty">{{ it.text }}</p>
+                <input type="text" key="{{ it.fbKey }}" defaultValue="{{ it.fb }}" onChange="{{ it.onFb }}" placeholder="피드백 (선택)" style="margin-top:10px; width:100%; max-width:520px; height:40px; padding:0 14px; border:1px solid #eef0f3; border-radius:100px; background:#f7f7f7; font-size:13px; color:#0a0b0d; box-sizing:border-box">
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end">
+                <sc-for list="{{ it.options }}" as="o" hint-placeholder-count="3">
+                  <button type="button" onClick="{{ o.onPick }}" style="{{ o.style }}">{{ o.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+
+    </div>
+
+    <div style="position:sticky; top:88px; display:flex; flex-direction:column; gap:16px; flex:1 1 288px; max-width:100%">
+      <div style="background:#0a0b0d; color:#ffffff; border-radius:24px; padding:28px">
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.6px; color:#a8acb3">총점</div>
+        <div style="display:flex; align-items:baseline; gap:6px; margin-top:6px">
+          <span style="font-size:52px; line-height:1; font-family:'JetBrains Mono', monospace; letter-spacing:-2px">{{ totalText }}</span>
+          <span style="font-size:16px; color:#a8acb3; font-family:'JetBrains Mono', monospace">/ 100</span>
+        </div>
+        <div style="margin-top:8px; font-size:13px; font-weight:700; color:{{ gradeColor }}">{{ gradeLabel }}</div>
+
+        <div style="height:1px; background:#16181c; margin:22px 0"></div>
+
+        <div style="display:flex; flex-direction:column; gap:12px">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px">
+            <span style="font-size:13px; color:#a8acb3">기본 항목</span>
+            <span style="font-size:14px; font-family:'JetBrains Mono', monospace">{{ baseText }}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px">
+            <span style="font-size:13px; color:#a8acb3">가산점</span>
+            <span style="font-size:14px; font-family:'JetBrains Mono', monospace">{{ bonusText }}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px">
+            <span style="font-size:13px; color:#a8acb3">환산 점수 ({{ weightText }})</span>
+            <span style="font-size:14px; font-family:'JetBrains Mono', monospace; color:#0052ff">{{ convertedText }}</span>
+          </div>
+        </div>
+
+        <div style="height:1px; background:#16181c; margin:22px 0"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px">
+          <span style="font-size:13px; color:#a8acb3">입력 진행</span>
+          <span style="font-size:13px; font-family:'JetBrains Mono', monospace">{{ progressText }}</span>
+        </div>
+        <div style="height:6px; border-radius:100px; background:#16181c; overflow:hidden">
+          <div style="{{ progressBarStyle }}"></div>
+        </div>
+
+        <button type="button" onClick="{{ onReset }}" style="margin-top:22px; width:100%; height:44px; border:1px solid #16181c; border-radius:100px; background:transparent; color:#a8acb3; font-size:13px; font-weight:700; cursor:pointer; transition:color 150ms ease" style-hover="color:#ffffff">입력 초기화</button>
+      </div>
+
+      <div style="background:#ffffff; border:1px solid #dee1e6; border-radius:24px; padding:24px 28px">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:4px">
+          <span style="font-size:13px; font-weight:700">{{ progressTitle }}</span>
+          <span style="font-size:12px; color:#7c828a; font-family:'JetBrains Mono', monospace">{{ savedCountText }}</span>
+        </div>
+        <sc-for list="{{ roster }}" as="p" hint-placeholder-count="8">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid #eef0f3">
+            <button type="button" onClick="{{ p.onPick }}" style="{{ p.nameStyle }}">{{ p.name }}</button>
+            <span style="font-size:13px; font-family:'JetBrains Mono', monospace; color:{{ p.scoreColor }}">{{ p.scoreText }}</span>
+          </div>
+        </sc-for>
+        <p style="margin:14px 0 0; font-size:11px; line-height:1.6; color:#a8acb3">월 2회(1차·2차) 평가 기준. 저장된 점수는 이 브라우저에 보관됩니다.</p>
+      </div>
+    </div>
+
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isBonus }}" hint-placeholder-val="{{ false }}">
+  <div style="max-width:1360px; margin:0 auto; padding:32px; display:flex; flex-direction:column; gap:24px">
+
+    <div style="background:#ffffff; border:1px solid #dee1e6; border-radius:24px; padding:28px 32px; display:flex; flex-wrap:wrap; gap:24px; align-items:flex-end; justify-content:space-between">
+      <div style="display:flex; flex-wrap:wrap; gap:20px 24px; align-items:flex-end">
+        <label style="display:flex; flex-direction:column; gap:8px">
+          <span style="font-size:12px; font-weight:700; color:#5b616e">집계 월</span>
+          <input type="month" value="{{ bonusMonth }}" onChange="{{ onBonusMonth }}" style="height:48px; padding:0 16px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; font-family:'JetBrains Mono', monospace; color:#0a0b0d">
+        </label>
+        <label style="display:flex; flex-direction:column; gap:8px">
+          <span style="font-size:12px; font-weight:700; color:#5b616e">팀</span>
+          <select value="{{ meta.team }}" onChange="{{ onTeam }}" style="height:48px; padding:0 14px; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; color:#0a0b0d; cursor:pointer">
+            <sc-for list="{{ teams }}" as="t" hint-placeholder-count="3"><option value="{{ t }}">{{ t }}</option></sc-for>
+          </select>
+        </label>
+        <div style="display:flex; flex-direction:column; gap:6px">
+          <span style="font-size:12px; font-weight:700; color:#5b616e">산출 기준</span>
+          <span style="font-size:14px; color:#0a0b0d; height:48px; display:flex; align-items:center">각 {{ bonusRateText }} · {{ bonusCapText }}</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:32px; align-items:flex-end">
+        <div>
+          <div style="font-size:12px; color:#7c828a">칭찬콜</div>
+          <div style="font-size:22px; font-family:'JetBrains Mono', monospace; letter-spacing:-0.5px">{{ praiseCntText }}</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:#7c828a">해지방어</div>
+          <div style="font-size:22px; font-family:'JetBrains Mono', monospace; letter-spacing:-0.5px">{{ defenseCntText }}</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:#7c828a">가산점 합계</div>
+          <div style="font-size:22px; font-family:'JetBrains Mono', monospace; letter-spacing:-0.5px; color:#0052ff">{{ bonusTotalText }}</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:#7c828a">획득 인원</div>
+          <div style="font-size:22px; font-family:'JetBrains Mono', monospace; letter-spacing:-0.5px">{{ bonusEarnersText }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#ffffff; border:1px solid #dee1e6; border-radius:24px; padding:28px 32px 12px">
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding-bottom:16px; border-bottom:1px solid #dee1e6">
+        <h3 style="margin:0; font-size:18px; font-weight:400; letter-spacing:-0.4px">{{ bonusTeamTitle }} 가산점</h3>
+        <span style="font-size:12px; color:#7c828a">건수를 입력하면 가산점이 자동 산출됩니다</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:minmax(96px,1.2fr) minmax(150px,1fr) 84px minmax(150px,1fr) 84px 92px; gap:16px; padding:14px 0; border-bottom:1px solid #eef0f3">
+        <span style="font-size:12px; font-weight:700; color:#5b616e">이름</span>
+        <span style="font-size:12px; font-weight:700; color:#5b616e; text-align:center">칭찬콜 건수</span>
+        <span style="font-size:12px; font-weight:700; color:#5b616e; text-align:right">칭찬 점수</span>
+        <span style="font-size:12px; font-weight:700; color:#5b616e; text-align:center">해지방어 건수</span>
+        <span style="font-size:12px; font-weight:700; color:#5b616e; text-align:right">방어 점수</span>
+        <span style="font-size:12px; font-weight:700; color:#5b616e; text-align:right">가산점</span>
+      </div>
+
+      <sc-for list="{{ bonusRows }}" as="r" hint-placeholder-count="10">
+        <div style="display:grid; grid-template-columns:minmax(96px,1.2fr) minmax(150px,1fr) 84px minmax(150px,1fr) 84px 92px; gap:16px; padding:12px 0; border-bottom:1px solid #eef0f3; align-items:center">
+          <span style="font-size:14px; font-weight:700">{{ r.name }}</span>
+          <div style="display:flex; align-items:center; justify-content:center; gap:8px">
+            <button type="button" onClick="{{ r.praiseDown }}" style="{{ r.praiseDownStyle }}">−</button>
+            <input type="number" min="0" max="99" value="{{ r.praise }}" onChange="{{ r.onPraise }}" style="width:56px; height:36px; padding:0; text-align:center; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; font-family:'JetBrains Mono', monospace; color:#0a0b0d">
+            <button type="button" onClick="{{ r.praiseUp }}" style="{{ r.upStyle }}">+</button>
+          </div>
+          <span style="font-size:14px; font-family:'JetBrains Mono', monospace; text-align:right; color:{{ r.praiseScoreColor }}">{{ r.praiseScore }}</span>
+          <div style="display:flex; align-items:center; justify-content:center; gap:8px">
+            <button type="button" onClick="{{ r.defenseDown }}" style="{{ r.defenseDownStyle }}">−</button>
+            <input type="number" min="0" max="99" value="{{ r.defense }}" onChange="{{ r.onDefense }}" style="width:56px; height:36px; padding:0; text-align:center; border:1px solid #dee1e6; border-radius:100px; background:#ffffff; font-size:14px; font-family:'JetBrains Mono', monospace; color:#0a0b0d">
+            <button type="button" onClick="{{ r.defenseUp }}" style="{{ r.upStyle }}">+</button>
+          </div>
+          <span style="font-size:14px; font-family:'JetBrains Mono', monospace; text-align:right; color:{{ r.defenseScoreColor }}">{{ r.defenseScore }}</span>
+          <span style="font-size:15px; font-weight:700; font-family:'JetBrains Mono', monospace; text-align:right; color:{{ r.totalColor }}">{{ r.totalScore }}</span>
+        </div>
+      </sc-for>
+
+      <div style="display:grid; grid-template-columns:minmax(96px,1.2fr) minmax(150px,1fr) 84px minmax(150px,1fr) 84px 92px; gap:16px; padding:18px 0 22px; align-items:center">
+        <span style="font-size:13px; font-weight:700; color:#5b616e">팀 합계</span>
+        <span style="font-size:14px; font-family:'JetBrains Mono', monospace; text-align:center">{{ praiseCntText }}</span>
+        <span style="font-size:14px; font-family:'JetBrains Mono', monospace; text-align:right">{{ praiseScoreText }}</span>
+        <span style="font-size:14px; font-family:'JetBrains Mono', monospace; text-align:center">{{ defenseCntText }}</span>
+        <span style="font-size:14px; font-family:'JetBrains Mono', monospace; text-align:right">{{ defenseScoreText }}</span>
+        <span style="font-size:16px; font-weight:700; font-family:'JetBrains Mono', monospace; text-align:right; color:#0052ff">{{ bonusTotalText }}</span>
+      </div>
+      <p style="margin:0 0 20px; font-size:11px; line-height:1.6; color:#a8acb3">1인 평균 {{ bonusAvgText }}점 · 월 1회 집계, 입력 즉시 저장됩니다. 상한 초과분은 빨간색으로 표시되며 점수에 반영되지 않습니다.</p>
+    </div>
+
+    <div style="background:#f7f7f7; border:1px solid #dee1e6; border-radius:24px; padding:24px 32px">
+      <div style="display:flex; align-items:baseline; gap:12px; margin-bottom:16px">
+        <span style="font-size:13px; font-weight:700">2026 총점 구성</span>
+        <span style="font-size:12px; color:#7c828a">100점 기준 · 1511 고객센터 상담원 평가 시스템</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px">
+        <sc-for list="{{ weightTable }}" as="w" hint-placeholder-count="7">
+          <div style="background:#ffffff; border:1px solid #dee1e6; border-radius:16px; padding:12px 16px; min-width:150px">
+            <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px">
+              <span style="font-size:13px; font-weight:700">{{ w.name }}</span>
+              <span style="font-size:15px; font-family:'JetBrains Mono', monospace">{{ w.score }}</span>
+            </div>
+            <div style="font-size:11px; color:#7c828a; margin-top:2px">{{ w.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+  </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;weightPercent&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:30,&quot;min&quot;:10,&quot;max&quot;:100,&quot;step&quot;:5,&quot;unit&quot;:&quot;%&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;평가 기준&quot;},&quot;passLine&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:90,&quot;min&quot;:60,&quot;max&quot;:100,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;평가 기준&quot;},&quot;bonusRate&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:0.5,&quot;min&quot;:0.1,&quot;max&quot;:2,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;가산점&quot;},&quot;praiseCap&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:10,&quot;min&quot;:1,&quot;max&quot;:30,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;가산점&quot;},&quot;defenseCap&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:1,&quot;max&quot;:30,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;가산점&quot;}}">
+class Component extends DCLogic {
+  state = {
+    view: 'monitoring',
+    scores: {},
+    fb: {},
+    records: {},
+    bonus: {},
+    bonusMonth: '2026-07',
+    meta: { team: '1팀', round: '1차', type: '인바운드', agent: '고우빈', phone: '', company: '', date: '2026-05-13', evaluator: '' },
+    savedAt: null
+  };
+
+  FORM = [
+    { title: '인사', cap: 10, note: '첫인사 · 끝인사', items: [
+      { tag: '첫인사', text: '인사말, 소속, 이름 모두 실시', opts: [3, 0] },
+      { tag: '', text: '고객의 전화를 반기는 느낌 (서비스톤 유지 — 끝음 끌기, 끝음 살짝 상승)', opts: [2, 1, -2] },
+      { tag: '끝인사', text: '인사말, 소속, 이름 모두 실시', opts: [3, 0] },
+      { tag: '', text: '기분좋은 인상을 갖도록 (서비스톤 유지 — 끝음 끌기)', opts: [2, 1, -2] }
+    ] },
+    { title: '도입', cap: 10, note: '문의파악', items: [
+      { tag: '문의파악', text: '고객이 문의하는 내용을 재진술', opts: [4, 2, 0] },
+      { tag: '', text: '명의자명, 식별번호 뒷자리 모두 확인', opts: [6, 0] }
+    ] },
+    { title: '업무처리 능력', cap: 25, note: '안내 · 처리 · 전산', items: [
+      { tag: '필수 안내사항', text: '필수 안내사항 안내 (쿠션어)', opts: [7, 4, 0] },
+      { tag: '', text: '고객의 요청을 신속하고 정확하게 파악', opts: [5, 3, 0] },
+      { tag: '', text: '상담내역을 정확하게 기입', opts: [6, 2, 0] },
+      { tag: '', text: '제작관리 시스템 정확하게 처리', opts: [7, -1] }
+    ] },
+    { title: '종결', cap: 8, note: '복창 · 서비스플러스', items: [
+      { tag: '복창', text: '접수사항 확인 및 복창', opts: [4, 0] },
+      { tag: '', text: '서비스플러스 멘트 사용', opts: [4, 0] }
+    ] },
+    { title: '상담 스킬', cap: 43, note: '음성 · 경청 · 화법', items: [
+      { tag: '음성', text: '강약/고저/장단 그리고 웃음소리 3회 이상 구연 (상중/사고시 제외)', opts: [6, 4, 2, 0] },
+      { tag: '', text: '적당한 빠르기 (고객 맞춤)', opts: [3, 0] },
+      { tag: '경청', text: '고객의 말 경청', opts: [6, 4, -2] },
+      { tag: '', text: '적극적인 호응(맞장구) 표현 사용 (화답 + 공감)', opts: [7, 5, 2, -1] },
+      { tag: '표현', text: '적극적 사용 (감사/양해/사과 표현 3회 이상) + 쿠션어 1회 이상 사용', opts: [6, 4, 2, 0] },
+      { tag: '', text: '보류멘트 및 복귀멘트 누락하지 않았을 경우', opts: [4, 2, 0] },
+      { tag: '화법', text: '상담화법에 맞게 다까체 : 요조체 "7:3"', opts: [7, 5, 3, 0] },
+      { tag: '', text: '명확한 발음 전달', opts: [4, 2, 0] }
+    ] },
+    { title: '가산점', cap: 4, note: '친절 · 감성', bonus: true, items: [
+      { tag: '친절', text: '고객에게 적극적으로 친절한 상담을 진행한 경우 + 감성', opts: [4, 2, -1, -5] }
+    ] }
+  ];
+
+  TEAMS = ['1팀', '2팀', '3팀'];
+  ROSTER = {
+    '1팀': ['고우빈', '김희숙', '민병욱', '박미경', '서미주', '신윤지', '유문희', '최윤정', '김이슬', '김희정', '이안나', '김바로'],
+    '2팀': ['강민주', '김동희', '박은현', '이기현', '조상호', '최혜진', '유민선', '김수연', '송희영'],
+    '3팀': ['김미성', '김수경', '김현주', '김호영', '송정은', '안수정', '임지현', '김민주', '양미성', '최문희']
+  };
+
+  componentDidMount() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('lingo-monitoring-v1') || 'null');
+      if (raw) this.setState({
+        records: raw.records || {},
+        bonus: raw.bonus || {},
+        bonusMonth: raw.bonusMonth || this.state.bonusMonth,
+        meta: raw.meta || this.state.meta
+      }, () => this.load(raw.meta || this.state.meta));
+    } catch (e) {}
+  }
+
+  bonusKey(month, team) { return month + '|' + team; }
+
+  bonusFor(month, team, name) {
+    const t = (this.state.bonus[this.bonusKey(month, team)] || {})[name];
+    return { praise: t && t.praise ? t.praise : 0, defense: t && t.defense ? t.defense : 0 };
+  }
+
+  setBonus(name, field, value) { this.updateBonus(name, field, () => value); }
+
+  bumpBonus(name, field, delta) { this.updateBonus(name, field, (cur) => cur + delta); }
+
+  updateBonus(name, field, compute) {
+    this.setState((prev) => {
+      const k = this.bonusKey(prev.bonusMonth, prev.meta.team);
+      const team = Object.assign({}, prev.bonus[k] || {});
+      const row = Object.assign({ praise: 0, defense: 0 }, team[name]);
+      const next = compute(row[field] || 0);
+      row[field] = Math.max(0, Math.min(99, Number.isFinite(next) ? next : 0));
+      team[name] = row;
+      return { bonus: Object.assign({}, prev.bonus, { [k]: team }) };
+    }, () => {
+      const s = this.state;
+      this.persist(s.records, s.meta, s.bonus, s.bonusMonth);
+    });
+  }
+
+  key(m) { return [m.team, m.round, m.type, m.agent].join('|'); }
+
+  load(meta) {
+    const rec = this.state.records[this.key(meta)];
+    this.setState({ scores: rec ? Object.assign({}, rec.scores) : {}, fb: rec ? Object.assign({}, rec.fb) : {}, savedAt: rec ? rec.savedAt : null });
+  }
+
+  setField(patch) {
+    this.state.meta = Object.assign(this.state.meta, patch);
+  }
+
+  setMeta(patch) {
+    const meta = Object.assign({}, this.state.meta, patch);
+    const list = this.ROSTER[meta.team] || [];
+    if (list.indexOf(meta.agent) === -1) meta.agent = list[0];
+    this.setState({ meta }, () => this.load(meta));
+  }
+
+  persist(records, meta, bonus, bonusMonth) {
+    const b = bonus || this.state.bonus;
+    const bm = bonusMonth || this.state.bonusMonth;
+    try { localStorage.setItem('lingo-monitoring-v1', JSON.stringify({ records, meta, bonus: b, bonusMonth: bm })); } catch (e) {}
+  }
+
+  totals() {
+    let base = 0, bonus = 0, baseCap = 0, done = 0, count = 0;
+    this.FORM.forEach((sec, si) => sec.items.forEach((it, ii) => {
+      count++;
+      const v = this.state.scores[si + '-' + ii];
+      if (v !== undefined) { done++; if (sec.bonus) bonus += v; else base += v; }
+      if (!sec.bonus) baseCap += it.opts[0];
+    }));
+    return { base, bonus, baseCap, done, count, total: base + bonus };
+  }
+
+  renderVals() {
+    const s = this.state, m = s.meta;
+    const weight = this.props.weightPercent ?? 30;
+    const passLine = this.props.passLine ?? 90;
+    const t = this.totals();
+
+    const pill = (on) => 'height:36px; padding:0 16px; border-radius:100px; font-size:13px; font-weight:700; cursor:pointer; transition:all 150ms ease; white-space:nowrap; border:1px solid ' +
+      (on ? '#0052ff; background:#0052ff; color:#ffffff' : '#dee1e6; background:#ffffff; color:#5b616e');
+
+    const chip = (on, v) => 'min-width:52px; height:38px; padding:0 14px; border-radius:100px; font-size:14px; font-weight:700; font-family:\'JetBrains Mono\', monospace; cursor:pointer; transition:all 150ms ease; border:1px solid ' +
+      (on ? '#0052ff; background:#0052ff; color:#ffffff' : '#dee1e6; background:#ffffff; color:' + (v < 0 ? '#cf202f' : '#5b616e'));
+
+    const sections = this.FORM.map((sec, si) => {
+      let earned = 0, has = false;
+      sec.items.forEach((it, ii) => { const v = s.scores[si + '-' + ii]; if (v !== undefined) { earned += v; has = true; } });
+      return {
+        title: sec.title,
+        note: sec.note,
+        tally: (has ? earned : '–') + ' / ' + sec.cap,
+        items: sec.items.map((it, ii) => {
+          const k = si + '-' + ii;
+          return {
+            tag: it.tag || '연속 항목',
+            tagStyle: it.tag
+              ? 'font-size:11px; font-weight:700; letter-spacing:0.2px; color:#0a0b0d; background:#eef0f3; padding:3px 9px; border-radius:100px'
+              : 'font-size:11px; color:#a8acb3; padding:3px 0',
+            text: it.text,
+            max: it.opts[0],
+            fb: s.fb[k] || '',
+            fbKey: this.key(m) + '-' + k,
+            onFb: (e) => { s.fb[k] = e.target.value; },
+            options: it.opts.map((v) => ({
+              label: v > 0 ? String(v) : String(v),
+              style: chip(s.scores[k] === v, v),
+              onPick: () => this.setState((p) => {
+                const next = Object.assign({}, p.scores);
+                if (next[k] === v) delete next[k]; else next[k] = v;
+                return { scores: next };
+              })
+            }))
+          };
+        })
+      };
+    });
+
+    const AGENTS = this.ROSTER[m.team] || [];
+    const rate = this.props.bonusRate ?? 0.5;
+    const bTeam = s.bonus[this.bonusKey(s.bonusMonth, m.team)] || {};
+    let praiseCnt = 0, defenseCnt = 0;
+
+    const praiseCap = this.props.praiseCap ?? 10;
+    const defenseCap = this.props.defenseCap ?? 5;
+    let praiseSum = 0, defenseSum = 0;
+
+    const bonusRows = AGENTS.map((name) => {
+      const row = this.bonusFor(s.bonusMonth, m.team, name);
+      praiseCnt += row.praise; defenseCnt += row.defense;
+      const p = Math.min(row.praise * rate, praiseCap), d = Math.min(row.defense * rate, defenseCap);
+      praiseSum += p; defenseSum += d;
+      const step = (field, cur, delta) => () => this.bumpBonus(name, field, delta);
+      const stepBtn = (on) => 'width:30px; height:30px; border-radius:100px; border:1px solid #dee1e6; background:' + (on ? '#ffffff' : '#f7f7f7') + '; color:' + (on ? '#0a0b0d' : '#a8acb3') + '; font-size:15px; line-height:1; cursor:pointer; transition:all 150ms ease; flex:0 0 auto';
+      return {
+        name,
+        praise: row.praise,
+        defense: row.defense,
+        praiseScore: p.toFixed(1),
+        praiseScoreColor: row.praise * rate > praiseCap ? '#cf202f' : '#5b616e',
+        defenseScore: d.toFixed(1),
+        defenseScoreColor: row.defense * rate > defenseCap ? '#cf202f' : '#5b616e',
+        totalScore: (p + d).toFixed(1),
+        totalColor: p + d > 0 ? '#0052ff' : '#a8acb3',
+        rowKey: s.bonusMonth + '|' + m.team + '|' + name + '|' + row.praise + '|' + row.defense,
+        onPraise: (e) => this.setBonus(name, 'praise', parseInt(e.target.value, 10) || 0),
+        onDefense: (e) => this.setBonus(name, 'defense', parseInt(e.target.value, 10) || 0),
+        praiseUp: step('praise', row.praise, 1),
+        praiseDown: step('praise', row.praise, -1),
+        defenseUp: step('defense', row.defense, 1),
+        defenseDown: step('defense', row.defense, -1),
+        praiseDownStyle: stepBtn(row.praise > 0),
+        defenseDownStyle: stepBtn(row.defense > 0),
+        upStyle: stepBtn(true)
+      };
+    });
+
+    const bonusTotal = praiseSum + defenseSum;
+    const bonusEarners = bonusRows.filter((r) => +r.totalScore > 0).length;
+
+    const roster = AGENTS.map((name) => {
+      const rec = s.records[this.key(Object.assign({}, m, { agent: name }))];
+      const on = name === m.agent;
+      return {
+        name,
+        nameStyle: 'border:none; background:transparent; padding:0; font-size:13px; font-weight:' + (on ? '700' : '400') + '; color:' + (on ? '#0052ff' : '#0a0b0d') + '; cursor:pointer; text-align:left',
+        scoreText: rec ? String(rec.total) : '미입력',
+        scoreColor: rec ? (rec.total >= passLine ? '#05b169' : '#cf202f') : '#a8acb3',
+        onPick: () => this.setMeta({ agent: name })
+      };
+    });
+
+    const savedCount = roster.filter((r) => r.scoreText !== '미입력').length;
+
+    return {
+      meta: m,
+      teams: this.TEAMS,
+      agents: AGENTS,
+      isMon: s.view === 'monitoring',
+      isBonus: s.view === 'bonus',
+      navs: [{ id: 'monitoring', label: '모니터링 평가표' }, { id: 'bonus', label: '가산점 집계' }].map((n) => ({
+        label: n.label,
+        style: 'height:34px; padding:0 16px; border-radius:100px; font-size:13px; font-weight:700; cursor:pointer; transition:all 150ms ease; white-space:nowrap; border:1px solid ' +
+          (s.view === n.id ? '#0a0b0d; background:#0a0b0d; color:#ffffff' : '#dee1e6; background:#ffffff; color:#5b616e'),
+        onPick: () => this.setState({ view: n.id })
+      })),
+      bonusRows,
+      bonusMonth: s.bonusMonth,
+      onBonusMonth: (e) => { const v = e.target.value; this.setState({ bonusMonth: v }, () => this.persist(this.state.records, this.state.meta, this.state.bonus, v)); },
+      bonusRateText: '건당 +' + rate + '점',
+      bonusCapText: '칭찬콜 최대 ' + praiseCap + '점 · 해지방어 최대 ' + defenseCap + '점',
+      praiseCntText: praiseCnt + '건',
+      defenseCntText: defenseCnt + '건',
+      praiseScoreText: praiseSum.toFixed(1),
+      defenseScoreText: defenseSum.toFixed(1),
+      weightTable: [
+        { name: '모니터링', score: '30', note: '상담 품질 · 월 2회' },
+        { name: '칭찬콜', score: '10', note: '고객 만족도 · 건당 +0.5' },
+        { name: '근태', score: '20', note: '성실성' },
+        { name: '상담 콜수', score: '10', note: '생산성' },
+        { name: 'VOC', score: '5', note: '감점 · 건당 -1' },
+        { name: '기여도', score: '5', note: '협업' },
+        { name: '해지방어', score: '5', note: '가산 · 건당 +0.5' }
+      ],
+      bonusTotalText: bonusTotal.toFixed(1),
+      bonusAvgText: AGENTS.length ? (bonusTotal / AGENTS.length).toFixed(2) : '0.00',
+      bonusEarnersText: bonusEarners + ' / ' + AGENTS.length + '명',
+      bonusTeamTitle: m.team + ' · ' + s.bonusMonth.replace('-', '년 ') + '월',
+      rounds: ['1차', '2차'].map((label) => ({ label, style: pill(m.round === label), onPick: () => this.setMeta({ round: label }) })),
+      types: ['인바운드', '시정'].map((label) => ({ label, style: pill(m.type === label), onPick: () => this.setMeta({ type: label }) })),
+      onTeam: (e) => this.setMeta({ team: e.target.value }),
+      onAgent: (e) => this.setMeta({ agent: e.target.value }),
+      metaKey: this.key(m),
+      onPhone: (e) => this.setField({ phone: e.target.value }),
+      onCompany: (e) => this.setField({ company: e.target.value }),
+      onDate: (e) => this.setField({ date: e.target.value }),
+      onEvaluator: (e) => this.setField({ evaluator: e.target.value }),
+      sections,
+      totalText: t.done ? String(t.total) : '–',
+      baseText: (t.done ? t.base : '–') + ' / ' + t.baseCap,
+      bonusText: (t.bonus > 0 ? '+' : '') + t.bonus,
+      weightText: weight + '%',
+      convertedText: t.done ? (t.total * weight / 100).toFixed(1) : '–',
+      gradeLabel: !t.done ? '평가 대기' : t.total >= passLine ? '기준 충족 (' + passLine + '점 이상)' : '기준 미달 (' + passLine + '점 기준)',
+      gradeColor: !t.done ? '#a8acb3' : t.total >= passLine ? '#05b169' : '#cf202f',
+      progressText: t.done + ' / ' + t.count + ' 항목',
+      progressBarStyle: 'height:100%; width:' + Math.round(t.done / t.count * 100) + '%; background:#0052ff; border-radius:100px; transition:width 150ms ease',
+      progressTitle: m.team + ' ' + m.round + ' · ' + m.type,
+      savedCountText: savedCount + ' / ' + AGENTS.length,
+      roster,
+      saveLabel: s.savedAt ? '저장됨 ' + s.savedAt : t.done ? '저장되지 않은 변경사항' : '',
+      onSave: () => {
+        const stamp = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+        const rec = { scores: s.scores, fb: s.fb, total: t.total, converted: +(t.total * weight / 100).toFixed(1), meta: m, savedAt: stamp };
+        const records = Object.assign({}, s.records, { [this.key(m)]: rec });
+        this.setState({ records, savedAt: stamp });
+        this.persist(records, m);
+      },
+      onReset: () => this.setState({ scores: {}, fb: {}, savedAt: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
